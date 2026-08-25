@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full select-none overflow-hidden" style="background-color: #00FF00;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CODM VIP Gimmick Mod Menu - Green Screen Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Google Fonts: Orbitron & Rajdhani -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif']
+          },
+          colors: {
+            codm: {
+              yellow: '#FFC800',
+              gold: '#E5A900',
+              cyan: '#00F0FF',
+              dark: '#0B0F17',
+              panel: 'rgba(11, 15, 23, 0.95)',
+              border: 'rgba(255, 200, 0, 0.4)'
+            }
+          },
+          animation: {
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'spin-slow': 'spin 6s linear infinite'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Mobile-optimized scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FFC800;
+      border-radius: 2px;
+    }
+
+    .clip-corner {
+      clip-path: polygon(
+        0 0,
+        calc(100% - 12px) 0,
+        100% 12px,
+        100% 100%,
+        12px 100%,
+        0 calc(100% - 12px)
+      );
+    }
+
+    .clip-header {
+      clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);
+    }
+  </style>
+</head>
+<body class="h-full w-full font-rajdhani relative overflow-hidden text-slate-100 touch-none select-none" style="background-color: #00FF00;">
+
+  <!-- FLOATING CIRCLE TOGGLE BUTTON -->
+  <div id="floatingBtnContainer" class="fixed top-16 left-4 z-50 touch-none">
+    <button id="toggleMenuBtn" class="bg-black border-2 border-codm-yellow text-codm-yellow w-12 h-12 md:w-14 md:h-14 rounded-full flex flex-col items-center justify-center shadow-[0_0_20px_rgba(255,200,0,0.6)] active:scale-90 transition-transform hover:scale-105 relative">
+      <div class="absolute inset-0 rounded-full border border-codm-cyan/50 animate-spin-slow"></div>
+      <i class="fa-solid fa-skull-crossbones text-lg md:text-xl animate-pulse text-codm-yellow pointer-events-none"></i>
+      <span class="text-[7px] md:text-[8px] font-orbitron font-black tracking-tighter text-white uppercase pointer-events-none">MENU</span>
+    </button>
+  </div>
+
+  <!-- MOD MENU DRAGGABLE WINDOW -->
+  <div id="modMenuWindow" class="fixed z-40 w-[calc(100vw-80px)] max-w-[320px] sm:max-w-[360px] bg-slate-950 border-2 border-codm-yellow clip-corner shadow-[0_0_50px_rgba(0,0,0,1)] flex flex-col transition-opacity duration-200 opacity-100">
+    
+    <!-- Header (Draggable Handle) -->
+    <div id="menuHeader" class="bg-gradient-to-r from-black via-slate-900 to-amber-950 p-2.5 border-b border-codm-yellow/40 cursor-move flex items-center justify-between clip-header select-none touch-none">
+      <div class="flex items-center gap-2 pointer-events-none">
+        <i class="fa-solid fa-microchip text-codm-yellow text-base animate-pulse"></i>
+        <div>
+          <h1 class="font-orbitron font-black text-xs tracking-wider text-codm-yellow flex items-center gap-1.5">
+            TYRANT VIP MENU <span class="bg-red-600 text-white text-[8px] px-1 py-0.2 rounded font-mono font-normal">v4.20</span>
+          </h1>
+          <p class="text-[8px] text-slate-400 font-mono tracking-tight">STATUS: <span class="text-emerald-400 font-bold">100% UNDETECTED</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="minimizeMenu()" class="w-6 h-6 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded">
+          <i class="fa-solid fa-minus text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="flex border-b border-slate-800 bg-black text-[10px] font-orbitron font-semibold text-slate-400">
+      <button onclick="switchTab('main')" id="tabBtn-main" class="flex-1 py-1.5 text-center border-b-2 border-codm-yellow text-codm-yellow bg-slate-900/60 transition-all flex items-center justify-center gap-1">
+        <i class="fa-solid fa-crown text-[10px]"></i> MODS
+      </button>
+      <button onclick="switchTab('visuals')" id="tabBtn-visuals" class="flex-1 py-1.5 text-center border-b-2 border-transparent hover:text-slate-200 transition-all flex items-center justify-center gap-1">
+        <i class="fa-solid fa-sliders text-[10px]"></i> SLIDERS
+      </button>
+      <button onclick="switchTab('sound')" id="tabBtn-sound" class="flex-1 py-1.5 text-center border-b-2 border-transparent hover:text-slate-200 transition-all flex items-center justify-center gap-1">
+        <i class="fa-solid fa-volume-high text-[10px]"></i> SFX
+      </button>
+      <button onclick="switchTab('config')" id="tabBtn-config" class="flex-1 py-1.5 text-center border-b-2 border-transparent hover:text-slate-200 transition-all flex items-center justify-center gap-1">
+        <i class="fa-solid fa-terminal text-[10px]"></i> LOGS
+      </button>
+    </div>
+
+    <!-- TAB CONTENTS AREA -->
+    <div id="tabScrollContainer" class="p-2.5 max-h-[42vh] sm:max-h-[280px] overflow-y-auto space-y-2 font-sans text-xs bg-slate-950">
+      
+      <!-- TAB 1: MAIN MODS -->
+      <div id="tabContent-main" class="space-y-1.5">
+        
+        <!-- POGI MODE -->
+        <div class="bg-black/80 p-2 rounded border border-slate-800 hover:border-codm-yellow/50 transition-colors flex items-center justify-between">
+          <div>
+            <div class="font-orbitron font-bold text-codm-yellow text-xs flex items-center gap-1.5">
+              <span>😎 POGI MODE</span>
+              <span class="bg-amber-400/20 text-amber-300 text-[8px] px-1 rounded border border-amber-400/30">MAX AURA</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Increases player charm by +1000%. Enemies admire you.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-pogi" onchange="handleToggleChange('pogi', this.checked)" class="sr-only peer">
+            <div class="w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-codm-yellow"></div>
+          </label>
+        </div>
+
+        <!-- TYRANT DEV MODE -->
+        <div class="bg-black/80 p-2 rounded border border-slate-800 hover:border-codm-cyan/50 transition-colors flex items-center justify-between">
+          <div>
+            <div class="font-orbitron font-bold text-codm-cyan text-xs flex items-center gap-1.5">
+              <span>⚡ TYRANT DEV MODE</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Simulates access to CODM backend servers & infinite CP.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-tyrant" onchange="handleToggleChange('tyrant', this.checked)" class="sr-only peer">
+            <div class="w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-codm-cyan"></div>
+          </label>
+        </div>
+
+        <!-- MASARAP MODE -->
+        <div class="bg-black/80 p-2 rounded border border-slate-800 hover:border-rose-500/50 transition-colors flex items-center justify-between">
+          <div>
+            <div class="font-orbitron font-bold text-rose-400 text-xs flex items-center gap-1.5">
+              <span>🔥 MASARAP MODE</span>
+              <span class="bg-rose-500/20 text-rose-300 text-[8px] px-1 rounded border border-rose-500/30">HOT & SPICY</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Adds extra spiciness to movement speed and slide mechanics.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-masarap" onchange="handleToggleChange('masarap', this.checked)" class="sr-only peer">
+            <div class="w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-rose-500"></div>
+          </label>
+        </div>
+
+        <!-- INSTANT RIZZ AIM -->
+        <div class="bg-black/80 p-2 rounded border border-slate-800 hover:border-emerald-500/50 transition-colors flex items-center justify-between">
+          <div>
+            <div class="font-orbitron font-bold text-emerald-400 text-xs flex items-center gap-1.5">
+              <span>🎯 INSTANT RIZZ AIM</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Crosshair winks automatically at opposing squad leaders.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-rizz" onchange="handleToggleChange('rizz', this.checked)" class="sr-only peer">
+            <div class="w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+          </label>
+        </div>
+
+        <!-- UNLIMITED FLEX -->
+        <div class="bg-black/80 p-2 rounded border border-slate-800 hover:border-indigo-500/50 transition-colors flex items-center justify-between">
+          <div>
+            <div class="font-orbitron font-bold text-indigo-400 text-xs flex items-center gap-1.5">
+              <span>💪 UNLIMITED FLEX AURA</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Shows legendary camo on standard default weapons.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-flex" onchange="handleToggleChange('flex', this.checked)" class="sr-only peer">
+            <div class="w-8 h-4 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-indigo-500"></div>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: SLIDERS -->
+      <div id="tabContent-visuals" class="space-y-2.5 hidden">
+        <div>
+          <div class="flex justify-between text-[10px] mb-1">
+            <span class="font-bold text-codm-yellow font-orbitron">POGI INTENSITY LEVEL</span>
+            <span id="pogiLevelVal" class="text-codm-yellow font-mono font-bold">9000%</span>
+          </div>
+          <input type="range" min="100" max="99999" value="9000" oninput="updateSliderVal('pogiLevelVal', this.value + '%')" class="w-full accent-codm-yellow bg-slate-800 h-1 rounded cursor-pointer">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] mb-1">
+            <span class="font-bold text-cyan-400 font-orbitron">COPIUM GENERATOR RATE</span>
+            <span id="copiumVal" class="text-cyan-400 font-mono font-bold">100/sec</span>
+          </div>
+          <input type="range" min="0" max="500" value="100" oninput="updateSliderVal('copiumVal', this.value + '/sec')" class="w-full accent-cyan-400 bg-slate-800 h-1 rounded cursor-pointer">
+        </div>
+
+        <div class="bg-black/80 p-2 rounded border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="font-orbitron font-bold text-slate-200 text-xs">🛡️ ANTI-TOXICITY SHIELD</div>
+            <p class="text-[9px] text-slate-400">Replaces enemy trash talk with "gg idol".</p>
+          </div>
+          <input type="checkbox" onchange="addLog('[SHIELD] Anti-Toxicity active.')" class="accent-codm-yellow w-3.5 h-3.5 rounded">
+        </div>
+      </div>
+
+      <!-- TAB 3: SFX -->
+      <div id="tabContent-sound" class="space-y-2 hidden">
+        <p class="text-[9px] text-slate-400 font-mono">Play gimmick sound effects:</p>
+        
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="playSound('headshot')" class="p-1.5 bg-black border border-amber-500/40 hover:border-amber-400 text-amber-300 rounded text-left font-orbitron text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-crosshairs text-amber-400"></i> Headshot
+          </button>
+          
+          <button onclick="playSound('sheesh')" class="p-1.5 bg-black border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 rounded text-left font-orbitron text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-fire text-emerald-400"></i> "SHEESH!"
+          </button>
+
+          <button onclick="playSound('victory')" class="p-1.5 bg-black border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 rounded text-left font-orbitron text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-trophy text-cyan-400"></i> Victory
+          </button>
+
+          <button onclick="playSound('horn')" class="p-1.5 bg-black border border-rose-500/40 hover:border-rose-400 text-rose-300 rounded text-left font-orbitron text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-bullhorn text-rose-400"></i> Airhorn
+          </button>
+        </div>
+
+        <div class="pt-1">
+          <label class="text-[9px] font-orbitron text-slate-300">SFX VOLUME</label>
+          <input type="range" id="sfxVolume" min="0" max="100" value="70" class="w-full accent-codm-yellow bg-slate-800 h-1 rounded">
+        </div>
+      </div>
+
+      <!-- TAB 4: CONSOLE LOGS -->
+      <div id="tabContent-config" class="space-y-1.5 hidden">
+        <div class="bg-black p-2 rounded border border-slate-800">
+          <div class="text-codm-yellow font-bold text-[9px] font-orbitron uppercase tracking-wider mb-1 flex items-center gap-1">
+            <i class="fa-solid fa-terminal text-[10px]"></i> Terminal Log Output
+          </div>
+          <div id="consoleBox" class="h-24 overflow-y-auto space-y-0.5 text-[8px] font-mono text-slate-300 border-t border-slate-900 pt-1">
+            <div class="text-emerald-400">[SYSTEM] CODM Injector Ready.</div>
+            <div class="text-slate-400">[INFO] Drag floating circle or menu header freely.</div>
+          </div>
+        </div>
+
+        <div class="pt-0.5 flex items-center justify-between">
+          <span class="text-[10px] text-slate-400">Reset All Settings</span>
+          <button onclick="resetAllToggles()" class="text-[10px] text-rose-400 hover:underline font-mono">Reset Default</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Menu Footer Controls -->
+    <div class="p-2 bg-black border-t border-slate-800 flex items-center justify-between gap-2">
+      <button onclick="activateAllModes()" class="flex-1 py-1.5 bg-gradient-to-r from-amber-500 to-codm-yellow text-slate-950 font-orbitron font-black text-xs rounded clip-corner hover:brightness-110 active:scale-95 transition-all shadow-[0_0_10px_rgba(255,200,0,0.4)]">
+        🚀 OVERDRIVE ALL MODES
+      </button>
+      <button onclick="showInfoModal()" class="px-2.5 py-1.5 bg-slate-800 text-slate-300 font-orbitron font-bold text-xs rounded hover:bg-slate-700">
+        <i class="fa-solid fa-circle-info"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL FOR INFORMATION / DISCLAIMER -->
+  <div id="infoModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-950 border-2 border-codm-yellow p-4 max-w-sm rounded-lg clip-corner shadow-2xl font-sans">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-orbitron font-black text-codm-yellow text-sm flex items-center gap-2">
+          <i class="fa-solid fa-face-laugh-beam"></i> GIMMICK MOD MENU
+        </h3>
+        <button onclick="closeInfoModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="text-xs text-slate-300 space-y-2 leading-relaxed font-mono">
+        <p>This is a <strong>harmless visual gimmick menu</strong> made for comedy, videos, and jokes!</p>
+        <p>It has no cheats, aimbot, or hacks. It only displays funny fake text and sound effects.</p>
+      </div>
+      <button onclick="closeInfoModal()" class="w-full mt-3 py-2 bg-codm-yellow text-slate-950 font-orbitron font-bold text-xs rounded hover:bg-amber-400">
+        GOT IT!
+      </button>
+    </div>
+  </div>
+
+  <!-- WEBAUDIO GENERATOR FOR SFX -->
+  <script>
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      try {
+        const ctx = getAudioContext();
+        const volumeInput = document.getElementById('sfxVolume')?.value || 70;
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = (volumeInput / 100) * 0.3;
+        masterGain.connect(ctx.destination);
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.05);
+          osc.connect(masterGain);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        } else if (type === 'headshot') {
+          const osc = ctx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1200, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.15);
+          osc.connect(masterGain);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.15);
+          addLog('[SFX] Headshot sound triggered!');
+        } else if (type === 'sheesh') {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(900, ctx.currentTime + 0.4);
+          osc.connect(masterGain);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.4);
+          addLog('[SFX] SHEEEEESH!');
+        } else if (type === 'horn') {
+          const freqs = [466.16, 466.16, 466.16];
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f + (idx * 5), ctx.currentTime);
+            osc.connect(masterGain);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+          });
+          addLog('[SFX] MLG Airhorn blasted!');
+        } else if (type === 'victory') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + (i * 0.08));
+            osc.connect(masterGain);
+            osc.start(ctx.currentTime + (i * 0.08));
+            osc.stop(ctx.currentTime + (i * 0.08) + 0.15);
+          });
+          addLog('[SFX] Victory fanfare played!');
+        }
+      } catch (e) {
+        console.log('Audio Error:', e);
+      }
+    }
+  </script>
+
+  <!-- ADVANCED DRAG & POSITIONING ATTACHMENT LOGIC -->
+  <script>
+    const activeModes = new Set();
+    let isMenuVisible = true;
+
+    // Elements
+    const modMenuWindow = document.getElementById('modMenuWindow');
+    const menuHeader = document.getElementById('menuHeader');
+    const floatingBtnContainer = document.getElementById('floatingBtnContainer');
+    const toggleMenuBtn = document.getElementById('toggleMenuBtn');
+
+    // SMART POSITIONING LOGIC
+    function positionMenuAttachedToBtn() {
+      const btnRect = floatingBtnContainer.getBoundingClientRect();
+      const menuRect = modMenuWindow.getBoundingClientRect();
+      
+      const screenW = window.innerWidth;
+      const screenH = window.innerHeight;
+
+      let targetX = btnRect.right + 10;
+      let targetY = btnRect.top;
+
+      if (btnRect.left > screenW / 2) {
+        targetX = btnRect.left - menuRect.width - 10;
+      }
+
+      if (targetX + menuRect.width > screenW - 10) {
+        targetX = screenW - menuRect.width - 10;
+      }
+      if (targetX < 10) {
+        targetX = 10;
+      }
+
+      if (targetY + menuRect.height > screenH - 10) {
+        targetY = screenH - menuRect.height - 10;
+      }
+      if (targetY < 10) {
+        targetY = 10;
+      }
+
+      modMenuWindow.style.left = `${targetX}px`;
+      modMenuWindow.style.top = `${targetY}px`;
+    }
+
+    // DRAGGABLE FLOATING CIRCLE LOGIC
+    let isDraggingBtn = false;
+    let btnTouchStartX = 0, btnTouchStartY = 0;
+    let btnStartLeft = 0, btnStartTop = 0;
+    let hasMovedBtn = false;
+
+    function onBtnDragStart(e) {
+      isDraggingBtn = true;
+      hasMovedBtn = false;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      btnTouchStartX = clientX;
+      btnTouchStartY = clientY;
+
+      const rect = floatingBtnContainer.getBoundingClientRect();
+      btnStartLeft = rect.left;
+      btnStartTop = rect.top;
+    }
+
+    function onBtnDragMove(e) {
+      if (!isDraggingBtn) return;
+      
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      const deltaX = clientX - btnTouchStartX;
+      const deltaY = clientY - btnTouchStartY;
+
+      if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
+        hasMovedBtn = true;
+      }
+
+      let newLeft = btnStartLeft + deltaX;
+      let newTop = btnStartTop + deltaY;
+
+      const screenW = window.innerWidth;
+      const screenH = window.innerHeight;
+      const btnW = floatingBtnContainer.offsetWidth;
+      const btnH = floatingBtnContainer.offsetHeight;
+
+      newLeft = Math.max(5, Math.min(screenW - btnW - 5, newLeft));
+      newTop = Math.max(5, Math.min(screenH - btnH - 5, newTop));
+
+      floatingBtnContainer.style.left = `${newLeft}px`;
+      floatingBtnContainer.style.top = `${newTop}px`;
+
+      if (isMenuVisible) {
+        positionMenuAttachedToBtn();
+      }
+    }
+
+    function onBtnDragEnd() {
+      isDraggingBtn = false;
+    }
+
+    floatingBtnContainer.addEventListener('mousedown', onBtnDragStart);
+    window.addEventListener('mousemove', onBtnDragMove);
+    window.addEventListener('mouseup', onBtnDragEnd);
+
+    floatingBtnContainer.addEventListener('touchstart', onBtnDragStart, { passive: true });
+    window.addEventListener('touchmove', onBtnDragMove, { passive: true });
+    window.addEventListener('touchend', onBtnDragEnd);
+
+    toggleMenuBtn.addEventListener('click', (e) => {
+      if (hasMovedBtn) return;
+      toggleMenuVisibility();
+    });
+
+    // DRAGGABLE MENU HEADER LOGIC
+    let isDraggingMenu = false;
+    let menuTouchStartX = 0, menuTouchStartY = 0;
+    let menuStartLeft = 0, menuStartTop = 0;
+
+    function onMenuDragStart(e) {
+      if (e.target.closest('button')) return;
+      isDraggingMenu = true;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      menuTouchStartX = clientX;
+      menuTouchStartY = clientY;
+
+      const rect = modMenuWindow.getBoundingClientRect();
+      menuStartLeft = rect.left;
+      menuStartTop = rect.top;
+    }
+
+    function onMenuDragMove(e) {
+      if (!isDraggingMenu) return;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      const deltaX = clientX - menuTouchStartX;
+      const deltaY = clientY - menuTouchStartY;
+
+      let newLeft = menuStartLeft + deltaX;
+      let newTop = menuStartTop + deltaY;
+
+      const screenW = window.innerWidth;
+      const screenH = window.innerHeight;
+      const menuW = modMenuWindow.offsetWidth;
+      const menuH = modMenuWindow.offsetHeight;
+
+      newLeft = Math.max(5, Math.min(screenW - menuW - 5, newLeft));
+      newTop = Math.max(5, Math.min(screenH - menuH - 5, newTop));
+
+      modMenuWindow.style.left = `${newLeft}px`;
+      modMenuWindow.style.top = `${newTop}px`;
+    }
+
+    function onMenuDragEnd() {
+      isDraggingMenu = false;
+    }
+
+    menuHeader.addEventListener('mousedown', onMenuDragStart);
+    window.addEventListener('mousemove', onMenuDragMove);
+    window.addEventListener('mouseup', onMenuDragEnd);
+
+    menuHeader.addEventListener('touchstart', onMenuDragStart, { passive: true });
+    window.addEventListener('touchmove', onMenuDragMove, { passive: true });
+    window.addEventListener('touchend', onMenuDragEnd);
+
+    // Toggle Menu Visibility
+    function toggleMenuVisibility() {
+      playSound('click');
+      isMenuVisible = !isMenuVisible;
+      
+      if (isMenuVisible) {
+        modMenuWindow.style.opacity = '1';
+        modMenuWindow.style.pointerEvents = 'auto';
+        positionMenuAttachedToBtn();
+      } else {
+        modMenuWindow.style.opacity = '0';
+        modMenuWindow.style.pointerEvents = 'none';
+      }
+    }
+
+    function minimizeMenu() {
+      isMenuVisible = true;
+      toggleMenuVisibility();
+      addLog('[MENU] Minimized to floating circle.');
+    }
+
+    // Tab Switching
+    function switchTab(tabName) {
+      playSound('click');
+      const tabs = ['main', 'visuals', 'sound', 'config'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        const content = document.getElementById(`tabContent-${t}`);
+        if (t === tabName) {
+          btn.classList.add('border-codm-yellow', 'text-codm-yellow', 'bg-slate-900/60');
+          btn.classList.remove('border-transparent');
+          content.classList.remove('hidden');
+        } else {
+          btn.classList.remove('border-codm-yellow', 'text-codm-yellow', 'bg-slate-900/60');
+          btn.classList.add('border-transparent');
+          content.classList.add('hidden');
+        }
+      });
+      setTimeout(positionMenuAttachedToBtn, 50);
+    }
+
+    // Toggle Mode Handlers
+    function handleToggleChange(modeKey, isChecked) {
+      playSound('click');
+
+      if (isChecked) {
+        activeModes.add(modeKey);
+        
+        if (modeKey === 'pogi') {
+          addLog('[INJECT] 😎 POGI MODE initialized! +1000% Charm.');
+        } else if (modeKey === 'tyrant') {
+          addLog('[INJECT] ⚡ TYRANT DEV MODE active! Server override.');
+        } else if (modeKey === 'masarap') {
+          addLog('[INJECT] 🔥 MASARAP MODE enabled! Maximum spiciness.');
+        } else if (modeKey === 'rizz') {
+          addLog('[INJECT] 🎯 INSTANT RIZZ AIM targeted on enemy squad!');
+        } else if (modeKey === 'flex') {
+          addLog('[INJECT] 💪 UNLIMITED FLEX: Diamond camo unlocked!');
+        }
+      } else {
+        activeModes.delete(modeKey);
+        addLog(`[SYSTEM] ${modeKey.toUpperCase()} MODE deactivated.`);
+      }
+    }
+
+    // Console Logging Output
+    function addLog(msg) {
+      const consoleBox = document.getElementById('consoleBox');
+      const line = document.createElement('div');
+      line.className = "text-[8px] font-mono leading-tight";
+      
+      if (msg.includes('INJECT')) {
+        line.className += " text-codm-yellow font-bold";
+      } else if (msg.includes('SYSTEM')) {
+        line.className += " text-emerald-400";
+      } else {
+        line.className += " text-slate-300";
+      }
+
+      const time = new Date().toLocaleTimeString().split(' ')[0];
+      line.innerText = `[${time}] ${msg}`;
+      consoleBox.appendChild(line);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    function updateSliderVal(id, value) {
+      document.getElementById(id).innerText = value;
+    }
+
+    function activateAllModes() {
+      playSound('victory');
+      const toggles = ['pogi', 'tyrant', 'masarap', 'rizz', 'flex'];
+      toggles.forEach(t => {
+        const el = document.getElementById(`toggle-${t}`);
+        if (el && !el.checked) {
+          el.checked = true;
+          handleToggleChange(t, true);
+        }
+      });
+      addLog('[OVERDRIVE] ALL GIMMICK MODS INJECTED!');
+    }
+
+    function resetAllToggles() {
+      playSound('click');
+      const toggles = ['pogi', 'tyrant', 'masarap', 'rizz', 'flex'];
+      toggles.forEach(t => {
+        const el = document.getElementById(`toggle-${t}`);
+        if (el) {
+          el.checked = false;
+          handleToggleChange(t, false);
+        }
+      });
+      addLog('[RESET] All settings restored.');
+    }
+
+    function showInfoModal() {
+      playSound('click');
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+    function closeInfoModal() {
+      playSound('click');
+      document.getElementById('infoModal').classList.add('hidden');
+    }
+
+    // Auto Position on Load & Screen Resize / Orientation Change
+    window.addEventListener('load', () => {
+      positionMenuAttachedToBtn();
+    });
+    window.addEventListener('resize', () => {
+      positionMenuAttachedToBtn();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(positionMenuAttachedToBtn, 200);
+    });
+  </script>
+</body>
+</html>
